@@ -46,8 +46,8 @@ not, because a bot cannot post in your name. A permission question can be answer
 
 Swipe up from the bottom edge, or tap the dots there, for all pages as a ring of icons. Tap one to go there. To close the menu, swipe down
 or click the right button. With *Edit*, tap an icon to hide that page or show it again, and drag an icon along the ring to put it somewhere else. Holding an icon
-also starts moving it. A hidden page is only skipped while you swipe: you still open it from the menu. The clock always is the first page. The map is in the ring
-too, but not among the pages you swipe through.
+also starts moving it. A hidden page is only skipped while you swipe: you still open it from the menu. The clock always is the first page. The map is not
+in the ring: hold both side buttons for three seconds to open it.
 
 Swipe sideways for another page. Tap a light to switch it, hold it to dim. The garage door and locks ask for a second tap.
 
