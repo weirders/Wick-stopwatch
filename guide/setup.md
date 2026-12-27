@@ -213,8 +213,8 @@ tailscale serve --tcp=8765 off
 
 ## On the watch
 
-You need Python 3.11 or newer and a USB cable. Download `stopwatch-remote.zip` from the [releases](../../../releases) and unpack it, or
-[build the firmware yourself](developing.md). Then, in that folder:
+You need Python 3.11 or newer and a USB cable. Choose *Code*, *Download ZIP* on the first page of this repository and unpack it, or clone it. The
+folder `firmware` has a ready-made build, and you can also [build it yourself](developing.md). Then, in that folder:
 
 ```
 pip install "esptool>=5" pyserial
@@ -238,7 +238,17 @@ login with Headscale only. If it fails, put an auth key in `settings.toml` and s
 ## New versions over Wi-Fi
 
 `setup.py flash` also gives the watch a key, so this PC may replace the firmware over Wi-Fi from then on. After that you do not need the cable, and you do not
-have to unpack anything. Download the new `stopwatch-remote.zip`, leave it in your downloads or put it in this folder or up to two folders higher, and run in this folder:
+have to unpack anything. With a clone of this repository, get the newest files and send the firmware from it:
+
+```
+git pull
+```
+
+```
+python setup.py update --from firmware/stopwatch-remote.bin
+```
+
+If you got a `stopwatch-remote.zip` instead, leave it in your downloads or put it in this folder or up to two folders higher, and run in this folder:
 
 ```
 python setup.py update

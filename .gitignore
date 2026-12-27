@@ -9,7 +9,6 @@ nearby-log.csv
 # Made by building or downloaded
 build/
 build-sim/
-firmware/
 .deps/
 components/
 sdkconfig

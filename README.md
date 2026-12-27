@@ -27,7 +27,7 @@ It reaches your devices through Tailscale, so it also works away from home. Ever
 | [Changing and building it](guide/developing.md) | Where everything is, the simulator, the Bluetooth protocol |
 | [Licences](LICENCES.md) | Of the parts made by others |
 
-The short version, with the zip from the [releases](../../releases) unpacked and a USB cable. On Windows, type `py` instead of `python`:
+The short version, with a USB cable: choose *Code*, *Download ZIP* above and unpack it, or clone this repository. The folder `firmware` has a ready-made build. On Windows, type `py` instead of `python`:
 
 ```
 pip install "esptool>=5" pyserial

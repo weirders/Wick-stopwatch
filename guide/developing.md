@@ -51,7 +51,7 @@ With ESP-IDF 6.1.1:
 idf.py build flash
 ```
 
-`setup.py` takes its files from a folder `firmware`, which the zip in the releases has. Copy these there after your own build:
+`setup.py` takes its files from the folder `firmware`. Copy these there after your own build:
 
 | From `build/` | To `firmware/` |
 |---|---|

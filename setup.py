@@ -35,7 +35,7 @@ def find_port():
 
 def flash(port):
     if missing := [n for n in PARTS.values() if not (HERE / "firmware" / n).is_file()]:
-        sys.exit(f"The folder firmware has no {missing[0]}. Take stopwatch-remote.zip from the releases on GitHub, or build it: see guide/developing.md")
+        sys.exit(f"The folder firmware has no {missing[0]}. Download it again, or build it: see guide/developing.md")
     cmd = [sys.executable, "-m", "esptool", "--chip", "esp32s3", "--port", port, "write-flash"]
     for offset, name in PARTS.items():
         cmd += [offset, str(HERE / "firmware" / name)]
