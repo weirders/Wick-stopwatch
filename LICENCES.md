@@ -2,11 +2,14 @@
 
 ## This project
 
-The owner of this repository has not chosen a licence for the code and drawings of this project yet. Until there is one, you may look at it here, and ask before you use it elsewhere.
+Copyright (C) 2026 weirders
+
+The code, drawings and guides of this project are free software under the GNU General Public License, version 3 only (`GPL-3.0-only`). The full text is in [`LICENSE`](LICENSE).
+You may use, change and share them. If you share a changed version, or firmware built from it, you have to give its source under the same licence. There is no warranty.
 
 ## Parts made by others
 
-Their licence texts are in [`tools/licences`](tools/licences). None of the code of the libraries is in this repository: `fetch_components.sh` downloads it. A built firmware does contain it.
+These keep their own licences. The texts are in [`tools/licences`](tools/licences). None of the code of the libraries is in this repository: `fetch_components.sh` downloads it. A built firmware does contain it.
 
 | Part | Used for | Licence |
 |---|---|---|

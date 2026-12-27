@@ -25,7 +25,7 @@ It reaches your devices through Tailscale, so it also works away from home. Ever
 | [The web app](guide/web-app.md) | Turning on GitHub Pages, connecting, working offline |
 | [Known limits](guide/limits.md) | What it cannot do, and what to do when you lose the watch |
 | [Changing and building it](guide/developing.md) | Where everything is, the simulator, the Bluetooth protocol |
-| [Licences](LICENCES.md) | Of the parts made by others |
+| [Licences](LICENCES.md) | GPL-3.0 for this project, and those of the parts made by others |
 
 The short version, with a USB cable: choose *Code*, *Download ZIP* above and unpack it, or clone this repository. The folder `firmware` has a ready-made build. On Windows, type `py` instead of `python`:
 
@@ -68,3 +68,7 @@ Tested in the simulator only: updates over Wi-Fi, the web app, the page menu, th
 Claude Code on the watch, the messages about movement, the stopwatch, the calendar, Wick as a pet, the knife angle, the spirit level, the vibration meter and the Network page. How long the battery lasts was not measured.
 
 This is a hobby project. It is not made or supported by M5Stack, Home Assistant, Tailscale, Nous Research or Anthropic.
+
+## Licence
+
+[GPL-3.0](LICENSE). The parts made by others keep their own, see [the overview](LICENCES.md).
