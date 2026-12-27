@@ -15,6 +15,9 @@ for c in M5GFX M5Unified ArduinoJson; do ln -sfn "../.deps/$c" "components/$c"; 
 git -C .deps/microlink checkout -q -- .
 sed -i -E 's/(ML_TASK_NET_IO_STACK +)\(8/\1(12/; s/(ML_TASK_DERP_TX_STACK +)\(14/\1(20/; s/(ML_TASK_COORD_STACK +)\(12/\1(18/; s/(ML_TASK_WG_MGR_STACK +)\(8/\1(12/' \
   .deps/microlink/components/microlink/include/microlink_internal.h
+# A device whose home relay is another one than ours is only reached over that one. Without this the watch does not reach a
+# device behind a router from a phone's hotspot.
+git -C .deps/microlink apply ../../patches/microlink-relays.patch
 ln -sfn ../.deps/microlink/components/microlink components/microlink
 # ESP-IDF 6 has no cJSON of its own any more, and MicroLink looks for it under this name.
 mkdir -p components/espressif__cjson

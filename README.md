@@ -56,7 +56,8 @@ Nothing of this project runs on the server. The watch uses the Webapp connection
 own apps use. Claude Code has no such connection, so it needs the small helper `bridge.py` on the PC.
 
 [MicroLink](https://github.com/CamM2325/microlink) is the small Tailscale. It is unofficial and its author calls it beta.
-It reaches devices that run Tailscale themselves. It cannot use a subnet router, so your server,
+This project adds one thing to it, in `patches`: the watch also uses the relay of the device it wants to reach, so it reaches a computer behind a home router from a
+phone's hotspot. It reaches devices that run Tailscale themselves. It cannot use a subnet router, so your server,
 your PC and Home Assistant all need Tailscale. The exception is a device on the same Wi-Fi as the watch: its local address
 (such as `192.168.1.20`) works too, but only there.
 

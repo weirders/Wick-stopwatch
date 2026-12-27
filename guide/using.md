@@ -358,6 +358,7 @@ finger shows large above it. Slide to another one if it is wrong: it counts when
   a network that works, so tap the other one to change.
 - The hotspot has to be on 2.4 GHz. On an iPhone switch on *Maximize Compatibility* under Personal Hotspot and keep that screen open while the watch connects. On Android
   choose the 2.4 GHz band in the settings of the hotspot.
+- From a hotspot the first contact with a device behind a router goes through a Tailscale relay, so it can take some seconds.
 - Away from home only Tailscale addresses work. If `ha_host` is a local address such as `192.168.1.20`, use the Tailscale address of Home Assistant there.
 - Passwords are stored in the watch like the one from `settings.toml`: not encrypted. They are never sent over USB, and where your finger is while you type
   is left out of `touch.txt`.

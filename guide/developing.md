@@ -3,6 +3,7 @@
 ## What is where
 
 The folder `core` holds everything that does not know the hardware, so it also runs on a PC. `main` is the part for the watch, `sim` the part for the PC.
+`patches` has a change to MicroLink that `fetch_components.sh` applies.
 
 | What | Where |
 |---|---|
