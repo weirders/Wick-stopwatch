@@ -1,0 +1,8 @@
+# Two app slots, so updates over the air can be added later. assets holds the spoken messages of the timers.
+nvs,      data, nvs,     0x9000,   0x10000,
+otadata,  data, ota,     0x19000,  0x2000,
+phy_init, data, phy,     0x1b000,  0x1000,
+ota_0,    app,  ota_0,   0x20000,  0x500000,
+ota_1,    app,  ota_1,   0x520000, 0x500000,
+assets,   data, spiffs,  0xa20000, 0x590000,
+coredump, data, coredump, 0xfb0000, 0x40000,

@@ -1,0 +1,3 @@
+aiohttp>=3.14
+numpy
+sherpa-onnx>=2.0

@@ -1,0 +1,20 @@
+# Your own passwords and what the watch gives back
+settings.toml
+config.json
+touch.txt
+recording.wav
+nearby-log.csv
+.stopwatch-remote.json
+
+# Made by building or downloaded
+build/
+build-sim/
+firmware/
+.deps/
+components/
+sdkconfig
+sdkconfig.old
+node_modules/
+venv/
+__pycache__/
+*.zip

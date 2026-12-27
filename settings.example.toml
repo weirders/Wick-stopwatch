@@ -1,0 +1,25 @@
+# Copy this file to settings.toml and fill it in. Keep settings.toml private: it holds your keys.
+
+wifi_ssid = "My Wi-Fi"            # 2.4 GHz only, the StopWatch has no 5 GHz
+wifi_password = "..."
+
+# Hermes. guide/setup.md tells how to get both. The token gives full access to Hermes, so treat it as a password.
+hermes_url = "https://my-server.my-tailnet.ts.net"
+hermes_token = "..."
+
+# Claude Code on your PC. "python bridge.py setup" prints these three lines, ready to paste. Leave them out if you only want Hermes.
+bridge_host = "my-pc"             # Tailscale address (100.x.y.z) or name of the PC
+bridge_port = 8765
+bridge_token = "..."
+
+# Home Assistant: its Tailscale address, its name in your tailnet, or its local address (at home only). Leave these lines out if you only want the agents.
+ha_host = "homeassistant"
+ha_port = 8123
+ha_token = "..."                  # a long-lived access token, see guide/setup.md
+ha_label = "stopwatch"            # things with this label show up on the watch
+# pc_mute = "win+alt+k"          # the keys that mute you in a call, for the PC remote. Teams: ctrl+shift+m, Zoom: alt+a, Meet: ctrl+d
+# ha_me = "person.alex"           # you, so the watch does not tell you that you are moving. People are in Settings > People
+
+tailscale = true
+tailscale_name = "stopwatch"
+# tailscale_auth_key = "tskey-auth-..."   # only if logging in with the QR code does not work

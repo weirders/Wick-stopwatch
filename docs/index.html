@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wick remote</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1019">
+<meta name="description" content="Controls the M5Stack StopWatch with the StopWatch remote firmware over Bluetooth, straight from the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='8' y='12' width='16' height='17' rx='5' fill='%23fbe6c8'/><path d='M16 2c4 4 3 8 0 9-3-1-4-5 0-9z' fill='%23ff9d2e'/><circle cx='13' cy='20' r='1.6' fill='%231d1019'/><circle cx='19' cy='20' r='1.6' fill='%231d1019'/></svg>">
+<style>
+:root{color-scheme:dark;--bg:#1d1019;--deep:#000;--card:#2a1c27;--on:#4a3518;--line:#4b3846;--text:#fff6ea;--dim:#b9a9ae;--flame:#ffd95c;--warn:#ff9d2e;--bad:#ff6d84;--ink:#1d1019}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",Roboto,system-ui,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+header h1{font-size:20px;line-height:1.1;margin:0}
+#status{flex:1;color:var(--dim);font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:0;border-radius:22px;background:var(--card);min-height:44px;padding:8px 18px;cursor:pointer}
+button.main{background:var(--flame);color:var(--ink);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--flame);outline-offset:2px}
+main{display:grid;overflow:hidden;grid-row:3}nav{grid-row:4}
+section{overflow-y:auto;padding:8px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+section>*{max-width:560px;margin-inline:auto}
+h2{font-size:19px;margin:22px auto 8px}
+h2:first-child{margin-top:6px}
+p{margin:8px auto}
+.dim{color:var(--dim);font-size:14px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--deep);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border-radius:0;padding:8px 2px;font-size:14px;color:var(--dim);min-height:52px}
+nav button[aria-selected=true]{color:var(--flame);font-weight:700;box-shadow:inset 0 3px var(--flame)}
+nav i{font-style:normal;background:var(--bad);color:var(--ink);border-radius:9px;padding:0 6px;margin-left:4px;font-size:13px;font-weight:700}
+/* the watch */
+#watch{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:none;touch-action:none}
+#watch>*{margin:0}
+.body{position:relative;width:min(100%,430px,58vh);aspect-ratio:1;margin-top:36px!important}
+.body canvas{position:absolute;inset:4%;width:92%;height:92%;border-radius:50%;background:#000;touch-action:none;cursor:pointer}
+.rim{position:absolute;inset:0;border-radius:50%;background:#39272f;box-shadow:inset 0 0 0 5px #55404b,inset 0 0 0 9px #150b12}
+.side{position:absolute;top:-22px;width:27%;height:62px;min-height:0;border-radius:18px;background:#6a5059;padding:0 0 22px;font-size:13px;color:var(--text)}
+.side:active{background:var(--flame);color:var(--ink)}
+#left{left:7%;transform:rotate(-34deg)}#right{right:7%;transform:rotate(34deg)}
+.cover{position:absolute;inset:4%;border-radius:50%;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:14%;background:rgba(0,0,0,.82)}
+.cover p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px;padding-bottom:12px;touch-action:auto}
+.chips button{padding:6px 14px;font-size:15px}
+.chips .here{background:var(--flame);color:var(--ink);font-weight:700}
+.chips .off{color:var(--dim);background:none;box-shadow:inset 0 0 0 1px var(--line)}
+/* chat */
+#chat{display:flex;flex-direction:column;padding-bottom:12px}
+#chat>*{width:100%}
+.who{display:flex;align-items:center;gap:8px}.who div{flex:1;text-align:center;line-height:1.25}
+#lines{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px 0}
+#lines p{margin:0;padding:9px 14px;border-radius:18px;background:var(--card);max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start}
+#lines .me{background:var(--on);align-self:flex-end}
+#lines p:first-child{margin-top:auto}
+form{display:flex;gap:8px;align-items:flex-end}
+textarea,input,select{background:var(--deep);border:1px solid var(--line);border-radius:16px;padding:10px 14px;min-height:46px}
+textarea{flex:1;resize:none;height:46px}
+.ask{background:var(--on);border-radius:20px;padding:14px 16px;margin:8px 0}
+.ask p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* lists */
+.item{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:20px;padding:10px 10px 10px 18px;margin:8px auto}
+.item>div{flex:1}.item b{font-size:25px;line-height:1.15;font-variant-numeric:tabular-nums;display:block}
+.item button{background:var(--line);padding:8px 14px}.item .main{background:var(--flame)}
+.item.lit{background:var(--on)}
+.new input[type=number]{width:92px}.new input[type=time]{width:150px}
+.days{display:flex;gap:5px;flex-wrap:wrap}.days button{width:44px;padding:0;border-radius:50%}
+[aria-pressed=true]{background:var(--flame)!important;color:var(--ink);font-weight:700}
+label.set{display:flex;align-items:center;gap:14px;min-height:54px;border-bottom:1px solid var(--line)}
+label.set span{flex:1}label.set small{display:block;color:var(--dim);font-size:14px;line-height:1.3}
+input[type=range]{accent-color:var(--flame);width:46%;padding:0;min-height:44px;background:none;border:0}
+input[type=checkbox]{appearance:none;flex:none;width:56px;height:32px;min-height:0;border-radius:16px;padding:0;background:var(--line);border:0;position:relative;cursor:pointer}
+input[type=checkbox]::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:var(--dim);left:4px;top:4px;transition:left .15s}
+input[type=checkbox]:checked{background:var(--flame)}input[type=checkbox]:checked::after{left:28px;background:var(--ink)}
+.log{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.log time{color:var(--dim);font-size:14px;flex:none;width:92px;padding-top:2px}
+.log p{margin:0;color:var(--dim);overflow-wrap:anywhere}
+#ringing{display:flex;align-items:center;gap:10px;background:var(--flame);color:var(--ink);padding:10px 16px;font-weight:700}
+#ringing span{flex:1}#ringing button{background:var(--ink);color:var(--text)}
+dialog{border:0;border-radius:28px;background:var(--card);color:var(--text);max-width:min(400px,92vw);text-align:center;padding:26px}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+#code{font-size:52px;line-height:1.1;font-weight:700;color:var(--flame);font-variant-numeric:tabular-nums;margin:12px 0;letter-spacing:.02em}
+@media(min-width:880px){
+ body{grid-template-columns:minmax(380px,1fr) minmax(380px,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+ header,#ringing{grid-column:1/-1}main{display:contents}
+ #watch{grid-column:1;grid-row:3/5;display:flex!important}
+ section:not(#watch){grid-column:2;grid-row:3}nav{grid-column:2;grid-row:4;grid-template-columns:repeat(4,1fr)}nav [data-to=watch]{display:none}
+ .body{width:min(100%,480px,62vh)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Wick</h1>
+  <div id="status" role="status">Not connected</div>
+  <button id="connect" class="main">Connect</button>
+</header>
+<div id="ringing" role="alert" hidden><span></span><button id="later">Later</button><button id="stop">Stop</button></div>
+<main>
+  <section id="watch" aria-label="The watch">
+    <div class="body">
+      <button class="side" id="left">Left</button><button class="side" id="right">Right</button>
+      <div class="rim"></div>
+      <canvas id="screen" width="233" height="233" aria-label="The screen of the watch. Tap and swipe on it"></canvas>
+      <div class="cover" id="cover"><p id="coverText"></p><button id="coverDo" class="main"></button></div>
+    </div>
+    <div class="chips" id="pages"></div>
+  </section>
+  <section id="chat" hidden>
+    <div class="who"><button id="before" aria-label="Previous chat">‹</button><div><strong id="agent">No chat</strong><br><span class="dim" id="title"></span></div><button id="after" aria-label="Next chat">›</button></div>
+    <div id="lines" aria-live="polite"></div>
+    <div id="ask" class="ask" hidden><strong></strong><p></p><div class="row"><button id="deny">Deny</button><button id="allow" class="main">Allow</button><span class="dim"></span></div></div>
+    <form id="sayForm"><textarea id="say" placeholder="Type a message" aria-label="Message" enterkeyhint="send"></textarea><button class="main">Send</button></form>
+  </section>
+  <section id="time" hidden>
+    <h2>Timers</h2>
+    <div id="timers"></div>
+    <form class="new" id="timerForm"><label class="row"><input id="minutes" type="number" min="0.5" max="1439" step="0.5" value="5" inputmode="decimal"> minutes</label><button class="main">Start</button></form>
+    <h2>Alarms</h2>
+    <div id="alarms"></div>
+    <form class="new" id="alarmForm" style="flex-wrap:wrap"><input id="alarmAt" type="time" value="07:00" aria-label="Time" required><div class="days" id="days" role="group" aria-label="Days"></div><button class="main">Add alarm</button></form>
+    <p class="dim">Without days it rings once. Record a spoken message on the watch itself.</p>
+  </section>
+  <section id="settings" hidden>
+    <h2>Watch</h2>
+    <label class="set"><span>Brightness</span><input type="range" id="level" min="5" max="100"></label>
+    <label class="set"><span>Volume<small>At zero, alarms only buzz</small></span><input type="range" id="volume" min="0" max="100"></label>
+    <label class="set"><span>Buzz before an appointment</span><select id="remind"><option value="0">Off<option value="5">5 min<option value="10">10 min<option value="15">15 min<option value="30">30 min</select></label>
+    <label class="set"><span>Plugged in: screen stays on</span><input type="checkbox" id="plugged"></label>
+    <label class="set"><span>On battery: screen stays on<small>Drains it fast</small></span><input type="checkbox" id="battery"></label>
+    <label class="set"><span>Stay awake<small>No full sleep on battery</small></span><input type="checkbox" id="awake"></label>
+    <label class="set"><span>When somebody on the map sets off</span><input type="checkbox" id="moves"></label>
+    <h2>This device</h2>
+    <label class="set"><span>Sound with alerts</span><input type="checkbox" id="sound"></label>
+    <label class="set"><span>Read alerts aloud</span><input type="checkbox" id="speak"></label>
+    <label class="set"><span>Notifications<small id="notifyWhy">When this page is not in front</small></span><input type="checkbox" id="notify"></label>
+    <p class="dim" id="offline"></p>
+    <p class="row"><button id="keep">Save this page as a file</button><button id="forget">Forget the watch</button></p>
+    <p class="dim" id="about"></p>
+  </section>
+  <section id="alerts" hidden>
+    <h2>Alerts</h2>
+    <div id="log"></div>
+    <p><button id="clear">Clear</button></p>
+  </section>
+</main>
+<nav role="tablist"></nav>
+<dialog id="pair"><strong>Is this number on your watch too?</strong><div id="code"></div><p>If it is the same, tap Yes on the watch.</p><button id="noPair">Cancel</button></dialog>
+<script>
+'use strict';
+{
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const SERVICE = '7769636b-0000-4f1a-9a51-6d3573746f70', IN = SERVICE.replace('-0000-', '-0001-'), OUT = SERVICE.replace('-0000-', '-0002-');
+const SIDE = 233;
+const NAMES = {c: 'Clock', h: 'Home', a: 'Agents', p: 'PC remote', b: 'Web app', d: 'Calendar', k: 'Knife angle', l: 'Level', n: 'Nearby', w: 'Network', t: 'Timers', r: 'Alarm', s: 'Stopwatch', m: 'Map'};
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+// ---- What this browser remembers -------------------------------------------------------------
+const store = {
+  get(k, or) { try { return JSON.parse(localStorage.getItem('wick.' + k)) ?? or; } catch { return or; } },
+  set(k, v) { try { localStorage.setItem('wick.' + k, JSON.stringify(v)); } catch {} }
+};
+const mine = store.get('mine', {sound: true, speak: false, notify: false});
+let log = store.get('log', []), unread = 0;
+let state = store.get('state', null), seenAt = store.get('seen', 0);   // the last thing the watch told
+
+// ---- Bytes and keys --------------------------------------------------------------------------
+const bytes = (...parts) => {
+  const all = parts.map(p => typeof p === 'string' ? new TextEncoder().encode(p) : new Uint8Array(p));
+  const out = new Uint8Array(all.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of all) out.set(p, at), at += p.length;
+  return out;
+};
+const hex = b => [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+const unhex = s => Uint8Array.from(s.match(/../g) || [], v => parseInt(v, 16));
+const random = n => crypto.getRandomValues(new Uint8Array(n));
+const sha = b => crypto.subtle.digest('SHA-256', b);
+const hmac = async (key, data) => crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', key, {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']), data);
+const aes = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+const count = n => { const b = new Uint8Array(12); new DataView(b.buffer).setBigUint64(4, BigInt(n)); return b; };
+let me = store.get('id', null);
+if (!me) store.set('id', me = hex(random(8)));
+
+const browserName = () => {
+  const u = navigator.userAgent, kind = /Edg/.test(u) ? 'Edge' : /OPR/.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : 'Chrome';
+  const on = /Android/.test(u) ? 'phone' : /Windows/.test(u) ? 'Windows' : /CrOS/.test(u) ? 'Chromebook' : /Mac/.test(u) ? 'Mac' : 'Linux';
+  return `${kind}, ${on}`.slice(0, 23);
+};
+
+// ---- The link. The other side, with the meaning of the letters, is core/app_link.h ------------
+let device = null, link = null, wantLink = false, trying = false;
+
+class Link {
+  constructor(input) {
+    this.input = input;
+    this.coming = [];
+    this.work = Promise.resolve();       // everything that comes in, in order
+    this.sending = Promise.resolve();
+    this.live = false;
+    this.received = this.sent = 0;
+  }
+  packet(view) {
+    const p = new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice();
+    if (p[0] & 1) this.coming = [];
+    this.coming.push(p.subarray(1));
+    if (!(p[0] & 2)) return;
+    const m = bytes(...this.coming);
+    this.coming = [];
+    this.work = this.work.then(() => this.take(m)).catch(e => { console.warn(e); fail('The connection got mixed up, so I started again.'); device?.gatt.disconnect(); });
+  }
+  put(m) {
+    this.sending = this.sending.then(async () => {
+      for (let at = 0; at < m.length; at += 180) {
+        const last = at + 180 >= m.length;
+        await this.input.writeValueWithResponse(bytes([(at ? 0 : 1) | (last ? 2 : 0)], m.subarray(at, at + 180)));
+      }
+    }).catch(e => console.warn('write', e));
+    return this.sending;
+  }
+  hello() {
+    this.nonce = random(16);
+    return this.put(bytes('H', unhex(me), this.nonce));
+  }
+  async start(key, theirNonce) {
+    this.keyIn = await aes(await hmac(key, bytes('watch', this.nonce, theirNonce)));
+    this.keyOut = await aes(await hmac(key, bytes('app', this.nonce, theirNonce)));
+    this.live = true;
+    linked();
+  }
+  async say(o) {
+    if (!this.live) return;
+    // The number is taken now, so the order stays right when several things are said at once.
+    const n = count(this.sent++), sealed = crypto.subtle.encrypt({name: 'AES-GCM', iv: n}, this.keyOut, bytes('J', JSON.stringify(o)));
+    this.sealing = (this.sealing || Promise.resolve()).then(async () => this.put(bytes('E', await sealed)));
+  }
+  async askToPair() {
+    this.pair = await crypto.subtle.generateKey({name: 'ECDH', namedCurve: 'P-256'}, false, ['deriveBits']);
+    this.ours = new Uint8Array(await crypto.subtle.exportKey('raw', this.pair.publicKey));
+    this.reveal = bytes(this.ours, this.nonce, unhex(me), browserName());
+    this.hash = new Uint8Array(await sha(this.reveal));
+    await this.put(bytes('P', this.hash));
+  }
+  async take(m) {
+    const kind = String.fromCharCode(m[0]), d = m.subarray(1);
+    if (kind === 'E') {
+      if (!this.live) return;  // left over from a connection before this one
+      const p = new Uint8Array(await crypto.subtle.decrypt({name: 'AES-GCM', iv: count(this.received++)}, this.keyIn, d));
+      if (p[0] === 74) heard(JSON.parse(new TextDecoder().decode(p.subarray(1))));
+      else if (p[0] === 80) await picture(p);
+    } else if (this.live) {
+      throw Error('not sealed');
+    } else if (kind === 'K') {
+      const key = store.get('key', null);
+      if (!key) return this.askToPair();
+      await this.start(unhex(key), d);
+    } else if (kind === 'U') {
+      status('Asking the watch');
+      await this.askToPair();
+    } else if (kind === 'Q') {
+      const theirs = d.slice(0, 65), nonce = d.slice(65, 81);
+      const key = await crypto.subtle.importKey('raw', theirs, {name: 'ECDH', namedCurve: 'P-256'}, false, []);
+      const secret = await crypto.subtle.deriveBits({name: 'ECDH', public: key}, this.pair.privateKey, 256);
+      this.key = new Uint8Array(await hmac(secret, bytes('wick long', this.ours, theirs)));
+      this.theirNonce = nonce;
+      const c = new DataView(await sha(bytes('wick code', this.hash, theirs, nonce))).getUint32(0) % 1000000;
+      const s = String(c).padStart(6, '0');
+      $('code').textContent = s.slice(0, 3) + ' ' + s.slice(3);
+      await this.put(bytes('R', this.reveal));
+      $('pair').showModal();
+    } else if (kind === 'Y') {
+      $('pair').close();
+      store.set('key', hex(this.key));
+      await this.start(this.key, this.theirNonce);
+    } else if (kind === 'N') {
+      const asked = $('pair').open;
+      $('pair').close();
+      stopLink();
+      fail(asked ? 'The watch said no.' : 'Open the page Web app on the watch, keep it there, and connect again.');
+    }
+  }
+}
+
+const status = t => { $('status').textContent = t; };
+const fail = t => { status(t); trouble = t; draw(); };
+let trouble = '';
+
+async function connect() {
+  if (!navigator.bluetooth) return fail('This browser has no Web Bluetooth. Use Chrome or Edge on Android, Windows, macOS or ChromeOS.');
+  trouble = '';
+  try {
+    if (!device) {
+      const known = navigator.bluetooth.getDevices ? await navigator.bluetooth.getDevices().catch(() => []) : [];
+      device = known.find(d => d.id === store.get('device', '')) || await navigator.bluetooth.requestDevice({filters: [{services: [SERVICE]}]});
+      store.set('device', device.id);
+      device.addEventListener('gattserverdisconnected', gone);
+    }
+  } catch (e) {
+    if (e.name !== 'NotFoundError') fail(e.message);
+    return;
+  }
+  wantLink = true;
+  open();
+}
+
+async function open(attempt = 0) {
+  if (trying || !wantLink) return;
+  trying = true;
+  draw();
+  status('Connecting');
+  try {
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE);
+    const [input, output] = await Promise.all([service.getCharacteristic(IN), service.getCharacteristic(OUT)]);
+    const l = link = new Link(input);
+    output.addEventListener('characteristicvaluechanged', e => link === l && l.packet(e.target.value));
+    await output.startNotifications();
+    await l.hello();
+    trying = false;
+  } catch (e) {
+    trying = false;
+    console.warn(e);
+    if (!wantLink) return draw();
+    device.gatt.disconnect();
+    if (attempt < 6) {
+      status('Looking for the watch');
+      return void setTimeout(() => open(attempt + 1), Math.min(1000 * 2 ** attempt, 15000));
+    }
+    stopLink();
+    device = null;  // next time the browser asks which one
+    fail('I could not reach the watch. Is the link on, on its page Web app?');
+  }
+  draw();
+}
+
+function gone() {
+  link = null;
+  $('pair').close();
+  ring('');
+  draw();
+  if (wantLink && !trying) status('Lost the watch, trying again'), setTimeout(open, 1200);
+  else if (!wantLink && !trouble) status('Not connected');
+}
+function stopLink() {
+  wantLink = false;
+  link = null;
+  if (device?.gatt.connected) device.gatt.disconnect();
+  draw();
+}
+const say = o => link?.say(o);
+const live = () => !!link?.live;
+
+let watching = null;
+function linked() {
+  watching = null;
+  status('Connected');
+  say({c: 'clock', t: Math.floor(Date.now() / 1000)});
+  look();
+  draw();
+}
+// The picture only comes while somebody can see it.
+function look() {
+  const now = live() && document.visibilityState === 'visible' && !$('watch').hidden || live() && document.visibilityState === 'visible' && innerWidth >= 880;
+  if (now === watching || !live()) return;
+  watching = now;
+  say({c: 'screen', on: now});
+}
+
+// ---- The screen ------------------------------------------------------------------------------
+const pen = $('screen').getContext('2d'), image = pen.createImageData(SIDE, SIDE), dots = new Uint16Array(SIDE * SIDE), light = new Uint32Array(image.data.buffer);
+light.fill(0xff000000);
+async function picture(p) {
+  if (p[1] & 1) dots.fill(0);
+  const raw = await new Response(new Blob([p.subarray(6)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+  const change = new Uint16Array(raw);
+  if (change.length !== dots.length) throw Error('picture');
+  for (let i = 0; i < dots.length; i++) {
+    if (!change[i]) continue;
+    const v = dots[i] ^= change[i], r = v >> 11, g = v >> 5 & 63, b = v & 31;
+    light[i] = 0xff000000 | (b << 3 | b >> 2) << 16 | (g << 2 | g >> 4) << 8 | (r << 3 | r >> 2);
+  }
+  pen.putImageData(image, 0, 0);
+}
+
+{
+  const s = $('screen');
+  let down = false, sentAt = 0;
+  const at = e => { const b = s.getBoundingClientRect(); return {x: Math.round((e.clientX - b.left) / b.width * 465), y: Math.round((e.clientY - b.top) / b.height * 465)}; };
+  s.addEventListener('pointerdown', e => { if (!live()) return; down = true; s.setPointerCapture(e.pointerId); sentAt = performance.now(); say({c: 'touch', d: true, ...at(e)}); });
+  s.addEventListener('pointermove', e => { if (!down || performance.now() - sentAt < 45) return; sentAt = performance.now(); say({c: 'touch', d: true, ...at(e)}); });
+  const up = e => { if (!down) return; down = false; const p = at(e); say({c: 'touch', d: true, ...p}); say({c: 'touch', d: false, ...p}); };
+  s.addEventListener('pointerup', up);
+  s.addEventListener('pointercancel', up);
+  for (const [id, hold] of [['left', false], ['right', true]]) {
+    let from = 0;
+    $(id).addEventListener('pointerdown', () => from = performance.now());
+    $(id).addEventListener('click', () => { const long = hold && from && performance.now() - from > 500; from = 0; say({c: 'key', k: id + (long ? 'Hold' : '')}); });
+  }
+}
+
+// ---- What the watch tells --------------------------------------------------------------------
+function heard(o) {
+  if (o.t === 'state') {
+    state = o;
+    seenAt = Date.now();
+    for (const t of state.timers || []) if (t.end !== undefined) t.ends = seenAt + ((t.end - o.now) | 0);
+    store.set('state', state), store.set('seen', seenAt);
+    ring(o.ring || '');
+    draw();
+  } else if (o.t === 'alert') {
+    alerted(o);
+  }
+}
+
+let audio = null, chimes = 0;
+const wakeAudio = () => { try { audio ||= new AudioContext(); audio.resume(); } catch {} };
+function chime(notes = [784, 988, 1319]) {
+  if (!audio || !mine.sound) return;
+  notes.forEach((f, i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .22;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0, t), g.gain.linearRampToValueAtTime(.35, t + .01), g.gain.exponentialRampToValueAtTime(.001, t + .7);
+    o.connect(g).connect(audio.destination);
+    o.start(t), o.stop(t + .75);
+  });
+}
+function ring(what) {
+  $('ringing').hidden = !what;
+  $('ringing').firstElementChild.textContent = what;
+  $('later').textContent = what === 'Alarm' ? 'Snooze' : '+1 min';
+  if (!!what === !!chimes) return;
+  clearInterval(chimes);
+  chimes = what ? setInterval(chime, 2200) : 0;
+  if (what) chime();
+}
+async function alerted(a) {
+  log.unshift({at: Date.now(), kind: a.kind, title: a.title, text: a.text});
+  log.length = Math.min(log.length, 100);
+  store.set('log', log);
+  if ($('alerts').hidden) unread++;
+  draw();
+  if (a.kind !== 'timer' && a.kind !== 'alarm') chime(a.kind === 'door' ? [988, 784] : [784, 1175]);
+  navigator.vibrate?.(200);
+  if (mine.speak && window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(`${a.title}. ${a.text}`.slice(0, 300)));
+  if (mine.notify && document.visibilityState !== 'visible' && window.Notification?.permission === 'granted') {
+    const with_ = {body: a.text, tag: 'wick-' + a.kind, renotify: true};
+    const r = await navigator.serviceWorker?.getRegistration().catch(() => null);
+    if (r) r.showNotification(a.title, with_);
+    else try { new Notification(a.title, with_); } catch {}
+  }
+}
+
+// ---- The pages -------------------------------------------------------------------------------
+const TABS = {watch: 'Watch', chat: 'Chat', time: 'Time', settings: 'Settings', alerts: 'Alerts'};
+let tab = store.get('tab', 'watch');
+for (const [id, name] of Object.entries(TABS)) {
+  const b = el('button', {textContent: name, onclick: () => show(id)});
+  b.dataset.to = id, b.setAttribute('role', 'tab');
+  document.querySelector('nav').append(b);
+}
+function show(id) {
+  tab = id;
+  store.set('tab', id);
+  draw();
+  look();
+}
+
+const clock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), two = v => String(v).padStart(2, '0'); return (h ? h + ':' + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ':' + two(s % 60); };
+const daysText = d => !d ? 'Once' : d === 127 ? 'Every day' : d === 31 ? 'Weekdays' : d === 96 ? 'Weekend' : DAYS.filter((_, i) => d >> i & 1).join(' ');
+let days = 0;
+DAYS.forEach((name, i) => {
+  const b = el('button', {type: 'button', textContent: name[0], ariaLabel: name, onclick: () => { days ^= 1 << i; b.setAttribute('aria-pressed', !!(days >> i & 1)); }});
+  b.setAttribute('aria-pressed', false);
+  $('days').append(b);
+});
+
+// Only when something changed, so a button does not vanish under a finger.
+const drawn = {};
+function fill(id, what, make) {
+  const k = JSON.stringify(what);
+  if (drawn[id] === k) return;
+  drawn[id] = k;
+  $(id).replaceChildren(...make());
+}
+
+function draw() {
+  const on = live(), wide = innerWidth >= 880, open = wide && tab === 'watch' ? 'chat' : tab;
+  if (open === 'alerts') unread = 0;
+  for (const id in TABS) $(id).hidden = id !== open && !(wide && id === 'watch');
+  for (const b of document.querySelectorAll('nav button')) {
+    b.setAttribute('aria-selected', b.dataset.to === open);
+    if (b.dataset.to === 'alerts') b.replaceChildren('Alerts', ...(unread ? [el('i', {textContent: unread})] : []));
+  }
+  $('connect').textContent = on || wantLink ? 'Disconnect' : 'Connect';
+  $('connect').className = on || wantLink ? '' : 'main';
+  const s = state;
+  if (on && s) status(`${s.bat >= 0 ? s.bat + '%' + (s.chg ? ', charging' : '') : 'Connected'}${s.net ? s.ha ? ', Home Assistant on' : ', online' : ', no internet'}${s.busy ? ', ' + s.busy.toLowerCase() : ''}`);
+
+  const dark = on && s && !s.lit;
+  $('cover').hidden = on && !dark;
+  $('coverText').textContent = dark ? 'The screen of the watch is off' : trouble || (wantLink ? 'Connecting' : store.get('key', null) ? 'Switch the link on, on the page Web app of the watch' : 'On the watch, open the page Web app and turn it on');
+  $('coverDo').textContent = dark ? 'Light it up' : 'Connect';
+  $('coverDo').hidden = wantLink && !dark;
+  const row = s?.row || '';
+  fill('pages', [row, s?.page, on], () => !s ? [] : [...row, 'm'].map(c => {
+    const id = c.toLowerCase();
+    return el('button', {textContent: NAMES[id] || id, className: id === s.page ? 'here' : c !== id ? 'off' : '', disabled: !on, onclick: () => say({c: 'page', id})});
+  }));
+
+  const chat = s?.chat;
+  $('agent').textContent = chat ? chat.agent : 'No chat';
+  $('title').textContent = chat ? (chat.title || 'no title') + (chat.on ? '' : ', not connected') + (chat.busy ? ', thinking' : '') : 'The watch has no agents';
+  $('before').disabled = $('after').disabled = !on || !(chat?.of > 1);
+  fill('lines', chat?.lines || [], () => (chat?.lines || []).map(l => el('p', {textContent: l.x, className: l.me ? 'me' : ''})));
+  if (fill.last !== drawn.lines) fill.last = drawn.lines, $('lines').scrollTop = 1e9;
+  const ask = on && s?.ask;
+  $('ask').hidden = !ask;
+  if (ask) {
+    $('ask').children[0].textContent = ask.title;
+    $('ask').children[1].textContent = ask.text;
+    $('allow').hidden = $('deny').hidden = !ask.can;
+    $('ask').querySelector('.dim').textContent = ask.can ? '' : 'Answer this one on the computer.';
+  }
+  $('sayForm').querySelector('button').disabled = !on || !chat?.on || chat.busy;
+
+  fill('timers', [s?.timers, on], () => (s?.timers || []).map(t => {
+    const runs = t.st === 1 || t.st === 3, b = el('b');
+    b.dataset.ends = runs ? t.ends : '';
+    b.textContent = clock(runs ? t.ends - Date.now() : t.st === 2 ? t.left : t.s * 1000);
+    const go = (op, text, cls = '') => el('button', {textContent: text, className: cls, disabled: !on, onclick: () => say({c: 'timer', op, i: t.i})});
+    return el('div', {className: 'item' + (runs ? ' lit' : '')}, el('div', {}, b, el('span', {className: 'dim', textContent: `${['Ready', 'Running', 'Paused', 'Time is up'][t.st]}, set to ${clock(t.s * 1000)}${t.msg ? ', with your message' : ''}`})),
+      t.st === 1 ? go('pause', 'Pause') : t.st === 3 ? go('reset', 'Stop', 'main') : go('start', 'Start', 'main'), t.st ? go('reset', 'Reset') : go('del', 'Delete'));
+  }));
+  $('timerForm').querySelector('button').disabled = !on || (s?.timers?.length || 0) >= 5;
+  fill('alarms', [s?.alarms, on], () => (s?.alarms || []).map(a => el('div', {className: 'item' + (a.on || a.again ? ' lit' : '')},
+    el('div', {}, el('b', {textContent: a.h + ':' + String(a.m).padStart(2, '0')}), el('span', {className: 'dim', textContent: (a.again ? 'Snoozes, ' : '') + daysText(a.d) + (a.msg ? ', with your message' : '')})),
+    el('button', {textContent: a.on ? 'Turn off' : 'Turn on', className: a.on ? '' : 'main', disabled: !on, onclick: () => say({c: 'alarm', i: a.i, on: !a.on})}),
+    el('button', {textContent: 'Delete', disabled: !on, onclick: () => say({c: 'alarm', i: a.i, del: true})}))));
+  $('alarmForm').querySelector('.main').disabled = !on || (s?.alarms?.length || 0) >= 3;
+
+  for (const k of ['level', 'volume', 'remind', 'plugged', 'battery', 'awake', 'moves']) {
+    const i = $(k), v = s?.set?.[k];
+    i.disabled = !on;
+    if (v === undefined || i.matches(':active')) continue;
+    if (i.type === 'checkbox') i.checked = v;
+    else i.value = v;
+  }
+  for (const k of ['sound', 'speak', 'notify']) $(k).checked = mine[k];
+  $('about').textContent = s ? `Firmware of ${s.fw}. Memory free ${s.mem}. ${on ? '' : 'Last seen ' + new Date(seenAt).toLocaleString() + '.'}` : '';
+  fill('log', log, () => log.length ? log.map(a => {
+    const d = new Date(a.at), today = d.toDateString() === new Date().toDateString();
+    return el('div', {className: 'log'}, el('time', {textContent: (today ? '' : d.toLocaleDateString([], {day: 'numeric', month: 'short'}) + ' ') + d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}), el('div', {}, el('strong', {textContent: a.title}), el('p', {textContent: a.text})));
+  }) : [el('p', {className: 'dim', textContent: 'The doorbell, timers, alarms, appointments, answers and questions of your agents come here while the watch is connected.'})]);
+}
+setInterval(() => { for (const b of document.querySelectorAll('[data-ends]')) if (b.dataset.ends) b.textContent = clock(b.dataset.ends - Date.now()); }, 250);
+
+// ---- Buttons ---------------------------------------------------------------------------------
+const go = () => { wakeAudio(); if (wantLink) stopLink(), status('Not connected'); else connect(); };
+$('connect').onclick = go;
+$('coverDo').onclick = () => live() ? say({c: 'wake'}) : go();
+$('noPair').onclick = () => { $('pair').close(); stopLink(); status('Not connected'); };
+$('pair').addEventListener('cancel', () => stopLink());
+$('stop').onclick = () => say({c: 'hush'});
+$('later').onclick = () => say({c: 'hush', later: true});
+$('before').onclick = () => say({c: 'chat', step: -1});
+$('after').onclick = () => say({c: 'chat', step: 1});
+$('allow').onclick = () => say({c: 'answer', id: state.ask.id, ok: true});
+$('deny').onclick = () => say({c: 'answer', id: state.ask.id, ok: false});
+$('say').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) e.preventDefault(), $('sayForm').requestSubmit(); });
+$('sayForm').onsubmit = e => {
+  e.preventDefault();
+  const x = $('say').value.trim();
+  if (!x || !live() || !state?.chat?.on || state.chat.busy) return;
+  say({c: 'say', x: x.slice(0, 3500)});
+  $('say').value = '';
+};
+$('timerForm').onsubmit = e => { e.preventDefault(); say({c: 'timer', op: 'add', s: Math.round($('minutes').valueAsNumber * 60)}); };
+$('alarmForm').onsubmit = e => { e.preventDefault(); const [h, m] = $('alarmAt').value.split(':').map(Number); say({c: 'alarm', h, m, d: days}); };
+for (const k of ['level', 'volume', 'remind', 'plugged', 'battery', 'awake', 'moves']) $(k).onchange = e => say({c: 'set', k, v: e.target.type === 'checkbox' ? +e.target.checked : +e.target.value});
+for (const k of ['sound', 'speak']) $(k).onchange = e => { mine[k] = e.target.checked; store.set('mine', mine); wakeAudio(); if (k === 'sound') chime([784]); };
+$('notify').onchange = async e => {
+  let yes = e.target.checked;
+  if (yes) yes = !!window.Notification && await Notification.requestPermission() === 'granted';
+  if (e.target.checked && !yes) $('notifyWhy').textContent = 'The browser does not allow it for this page';
+  mine.notify = yes;
+  store.set('mine', mine);
+  draw();
+};
+$('forget').onclick = () => { stopLink(); device = null; for (const k of ['key', 'state', 'seen', 'device']) localStorage.removeItem('wick.' + k); state = null; light.fill(0xff000000), pen.putImageData(image, 0, 0); status('Forgotten. Forget this browser on the watch too.'); draw(); };
+$('clear').onclick = () => { store.set('log', log = []); draw(); };
+$('keep').onclick = async () => {
+  const text = await fetch(location.href).then(r => r.text()).catch(() => '<!doctype html>' + document.documentElement.outerHTML);
+  const a = el('a', {href: URL.createObjectURL(new Blob([text], {type: 'text/html'})), download: 'wick-remote.html'});
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+document.addEventListener('visibilitychange', look);
+addEventListener('resize', () => { draw(); look(); });
+
+// ---- Without internet ------------------------------------------------------------------------
+(async () => {
+  const t = $('offline');
+  if (location.protocol === 'file:') return t.textContent = 'This is a file on this device, so it needs no internet.';
+  if (!navigator.serviceWorker) return t.textContent = 'This browser cannot keep the page for use without internet.';
+  try {
+    await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    t.textContent = 'This page is kept in the browser and also opens without internet.';
+  } catch { t.textContent = 'Not kept for use without internet: the file sw.js is missing next to this page.'; }
+})();
+draw();
+}
+</script>
+</body>
+</html>

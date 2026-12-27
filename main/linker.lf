@@ -1,0 +1,5 @@
+# A list of Tailscale's that is used now and then. It goes in PSRAM, because Bluetooth needs internal memory.
+[mapping:stopwatch_microlink]
+archive: libmicrolink.a
+entries:
+    ml_wg_mgr:pending_probes (extram_bss)
